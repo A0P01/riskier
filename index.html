@@ -167,6 +167,8 @@
   dialog li{margin:7px 0} dialog p{margin:8px 0}
   dialog a{color:#6b2fd1}
   .close{float:right}
+  ol.steps{text-align:left;margin:14px auto 6px;padding-left:28px;max-width:420px;font-size:21px}
+  ol.steps li{margin:8px 0}
   footer{margin-top:auto;padding-top:22px;text-align:center;color:var(--paper);font-size:18px;text-shadow:2px 2px 0 var(--ink)}
   footer a{color:var(--gold)}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;font-family:var(--px);font-size:10px;background:var(--gold);color:var(--ink);border:3px solid var(--ink);padding:10px 12px;opacity:0;pointer-events:none;transition:opacity .2s steps(2)}
@@ -196,10 +198,10 @@
   <section class="screen on" id="menu">
     <div class="theme box"><div class="t1" id="themeWeek">THIS WEEK</div><div class="t2" id="themeName">ALL-STARS</div></div>
     <div class="modes">
-      <button class="mode box daily" id="mDaily"><img class="ic" alt="" id="icDaily"><div><div class="mt">DAILY <span class="tag" id="dailyTag">NEW</span></div><div class="md">4 head-to-heads, guess the gap, then rank five. Same for everyone.</div></div></button>
-      <button class="mode box" id="mLadder"><img class="ic" alt="" id="icLadder"><div><div class="mt">RISK LADDER</div><div class="md">Climb from the rarest risk to the deadliest in as few steps as you can. Race a friend on the same ladder.</div></div></button>
-      <button class="mode box" id="mSurv"><img class="ic" alt="" id="icSurv"><div><div class="mt">SURVIVAL</div><div class="md">Endless head-to-heads, 3 hearts, faster clock. How long can you last?</div></div></button>
-      <button class="mode box" id="mLeague"><img class="ic" alt="" id="icLeague"><div><div class="mt">LEAGUES</div><div class="md">Start a league, post the link in your group chat, and track the daily standings.</div></div></button>
+      <button class="mode box daily" id="mDaily"><img class="ic" alt="" id="icDaily"><div><div class="mt">DAILY <span class="tag" id="dailyTag">NEW</span></div><div class="md">Today’s puzzle. Same for everyone.</div></div></button>
+      <button class="mode box" id="mLadder"><img class="ic" alt="" id="icLadder"><div><div class="mt">RISK LADDER</div><div class="md">Climb to the deadliest risk. Race a friend.</div></div></button>
+      <button class="mode box" id="mSurv"><img class="ic" alt="" id="icSurv"><div><div class="mt">SURVIVAL</div><div class="md">3 hearts. How long can you last?</div></div></button>
+      <button class="mode box" id="mLeague"><img class="ic" alt="" id="icLeague"><div><div class="mt">LEAGUES</div><div class="md">Daily standings with your friends.</div></div></button>
     </div>
   </section>
 
@@ -259,6 +261,17 @@
     <div class="pair three" id="lOpts"></div>
     <div class="verdict" id="lVerdict"></div>
     <div class="rival box" id="lRival" style="display:none"></div>
+  </section>
+
+  <!-- MODE INTRO -->
+  <section class="screen" id="intro">
+    <div class="panel box">
+      <img class="ic" alt="" id="inIc" style="width:64px;height:64px;image-rendering:pixelated">
+      <div class="big" style="font-size:18px" id="inTitle"></div>
+      <ol class="steps" id="inSteps"></ol>
+      <div class="rival box" id="inRival" style="display:none"></div>
+      <div class="row"><button class="bigbtn gold" id="inGo">START</button><button class="bigbtn blue" id="inBack">MENU</button></div>
+    </div>
   </section>
 
   <!-- END / RESULTS -->
@@ -737,7 +750,7 @@ function leagueScreen(){
   const lg=getLeague(); $('lgBody').innerHTML='';
   if(!lg){
     $('lgName').textContent='NO LEAGUE YET';
-    $('lgBody').innerHTML=`<p class="note">Name your league, play today's daily, then post the link in your group chat. Friends open it, play, tap ADD TO LEAGUE and post the updated link back.</p><div class="field"><input id="lgIn" maxlength="20" placeholder="e.g. CLASS OF 2030" aria-label="League name"><button class="bigbtn gold" id="lgMake">START</button></div><div class="row"><button class="bigbtn blue" id="lgBack">MENU</button></div>`;
+    $('lgBody').innerHTML=`<ol class="steps"><li>Name your league.</li><li>Play the daily, then tap ADD TO LEAGUE.</li><li>Post the league link in your group chat.</li></ol><div class="field"><input id="lgIn" maxlength="20" placeholder="e.g. CLASS OF 2030" aria-label="League name"><button class="bigbtn gold" id="lgMake">START</button></div><div class="row"><button class="bigbtn blue" id="lgBack">MENU</button></div>`;
     $('lgMake').onclick=()=>ensureName(()=>{ const v=$('lgIn').value.trim().toUpperCase().slice(0,20); if(!v) return; setLeague({id:Math.random().toString(36).slice(2,8),name:v,s:{}}); const sc=store.get('score-'+key,null); if(sc!=null) leagueRecord(sc); leagueScreen(); });
     $('lgBack').onclick=menu; return show('league');
   }
@@ -762,12 +775,30 @@ function leagueAddScore(){
 }
 
 // =====================================================================
+// MODE INTROS · a short how-to the first time you open each mode
+// =====================================================================
+const INTROS={
+  daily:{t:'DAILY',ic:'📅',s:['Tap the one that kills more people in the U.S. each year. Faster = more points.','Slide to guess how many times more.','Last round: put five risks in order.']},
+  ladder:{t:'RISK LADDER',ic:'🪜',s:['You start at the rarest risk.','Each step, tap a card that kills MORE people.','Reach the top in the fewest steps. A wrong step costs a heart.']},
+  surv:{t:'SURVIVAL',ic:'❤️',s:['Tap the one that kills more people.','7 seconds per round. 3 hearts.','It gets harder the longer you last.']}
+};
+function intro(mode,go,rival,force){
+  if(!force&&store.get('seen-'+mode,false)) return go();
+  const I=INTROS[mode]; $('inTitle').textContent=I.t; $('inIc').src=sprite(I.ic);
+  $('inSteps').innerHTML=I.s.map(x=>'<li>'+esc(x)+'</li>').join('');
+  $('inRival').style.display=rival?'block':'none';
+  if(rival) $('inRival').textContent=`${rival.name} DID IT IN ${rival.steps} STEPS (${rival.secs}s). BEAT THEM ON THE SAME LADDER.`;
+  $('inGo').onclick=()=>{ store.set('seen-'+mode,true); go(); };
+  show('intro');
+}
+
+// =====================================================================
 // LINKS · #race=… and #league=…
 // =====================================================================
 function handleHash(){
   const h=location.hash.slice(1); if(!h) return false;
   const [k,v]=h.split('=');
-  if(k==='race'){ const r=b64d(v); history.replaceState(null,'',pageURL()); if(r&&r.s){ startLadder(r.s,{name:esc(String(r.n||'A FRIEND')).slice(0,14),steps:+r.st||0,secs:+r.t||0}); return true; } }
+  if(k==='race'){ const r=b64d(v); history.replaceState(null,'',pageURL()); if(r&&r.s){ const rv={name:esc(String(r.n||'A FRIEND')).slice(0,14),steps:+r.st||0,secs:+r.t||0}; intro('ladder',()=>startLadder(r.s,rv),rv,true); return true; } }
   if(k==='league'){ const lg=b64d(v); history.replaceState(null,'',pageURL()); if(lg&&lg.id&&lg.s){ mergeLeague(lg); toast('JOINED '+String(lg.name).slice(0,20)); leagueScreen(); return true; } }
   return false;
 }
@@ -784,9 +815,10 @@ $('nextBtn').addEventListener('click',()=>{ $('gapGo').disabled=false; nextFromP
 $('rkUndo').addEventListener('click',()=>{ if(RK&&!RK.done){ RK.order.pop(); renderRank(); $('rkGo').disabled=true; } });
 $('rkGo').addEventListener('click',lockRank);
 $('rNext').addEventListener('click',dailyEnd);
-$('mDaily').addEventListener('click',startDaily);
-$('mSurv').addEventListener('click',startSurvival);
-$('mLadder').addEventListener('click',()=>startLadder());
+$('mDaily').addEventListener('click',()=>intro('daily',startDaily));
+$('mSurv').addEventListener('click',()=>intro('surv',startSurvival));
+$('mLadder').addEventListener('click',()=>intro('ladder',()=>startLadder()));
+$('inBack').addEventListener('click',menu);
 $('mLeague').addEventListener('click',leagueScreen);
 $('homeBtn').addEventListener('click',menu);
 $('muteBtn').addEventListener('click',()=>{muted=!muted;store.set('muted',muted);setMute();});
@@ -805,7 +837,6 @@ document.addEventListener('keydown',e=>{
 });
 addEventListener('hashchange',handleHash);
 if(!handleHash()) menu();
-if(!store.get('seenHow',false)){ store.set('seenHow',true); openDlg('howDlg'); }
 </script>
 </body>
 </html>
