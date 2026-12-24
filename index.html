@@ -4,45 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Riskier? · A daily 8-bit game of real U.S. risks</title>
-<meta name="description" content="Five head-to-heads a day. Tap the one that kills more Americans each year, fast. Real numbers from CDC, NWS, NHTSA and more.">
+<meta name="description" content="Guess which risk kills more Americans each year, how many times more, and race your friends. Real numbers from CDC, NWS, NHTSA and more.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
   :root{
-    --px:"Press Start 2P", "Courier New", monospace;
-    --vt:"VT323", "Courier New", monospace;
-    --ink:#0d0b1a; --paper:#fff8e7; --good:#2ee86b; --bad:#ff3b52; --gold:#ffd23f; --sky:#5ad1ff;
+    --px:"Press Start 2P","Courier New",monospace; --vt:"VT323","Courier New",monospace;
+    --ink:#0d0b1a; --paper:#fff8e7; --good:#2ee86b; --bad:#ff3b52; --gold:#ffd23f; --sky:#5ad1ff; --pink:#ff7ad9; --muted:#6b6478;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:#1b1840;color:var(--paper);font-family:var(--vt);font-size:22px;line-height:1.15;overflow-x:hidden}
+  html,body{margin:0;min-height:100%;background:#1b1840;color:var(--paper);font-family:var(--vt);font-size:22px;line-height:1.15;overflow-x:hidden}
   button{font:inherit;color:inherit;cursor:pointer}
+  input{font:inherit}
   #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated}
   .scan{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);mix-blend-mode:multiply}
   .flash{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0}
   .flash.g{background:var(--good);animation:fl .35s steps(4) forwards}
   .flash.r{background:var(--bad);animation:fl .35s steps(4) forwards}
   @keyframes fl{0%{opacity:.55}100%{opacity:0}}
-
-  .wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:14px 14px 30px;min-height:100vh;display:flex;flex-direction:column}
+  .wrap{position:relative;z-index:2;max-width:580px;margin:0 auto;padding:14px 14px 30px;min-height:100vh;display:flex;flex-direction:column}
   .wrap.shake{animation:shake .4s steps(8)}
   .wrap.blur{filter:blur(3px) saturate(.6)}
   @keyframes shake{0%,100%{transform:translate(0,0)}12%{transform:translate(-10px,4px)}25%{transform:translate(9px,-6px)}37%{transform:translate(-8px,-3px)}50%{transform:translate(7px,5px)}62%{transform:translate(-5px,2px)}75%{transform:translate(4px,-4px)}87%{transform:translate(-2px,1px)}}
 
-  /* 8-bit box: hard black outline + offset shadow */
   .box{background:var(--paper);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
   header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-  .logo{font-family:var(--px);font-size:22px;color:var(--gold);text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink);letter-spacing:1px}
+  .logo{font-family:var(--px);font-size:22px;color:var(--gold);text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink);letter-spacing:1px;background:none;border:0;padding:0}
   .logo span{color:var(--bad)}
-  .hbtns{display:flex;gap:8px}
+  .hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .pbtn{font-family:var(--px);font-size:9px;padding:9px 10px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
-  .pbtn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+  .pbtn:active,.bigbtn:active,.next:active,.mode:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+  .pbtn:disabled{opacity:.45;cursor:default}
+
+  .screen{display:none}
+  .screen.on{display:block}
+
+  /* Menu */
+  .theme{padding:12px 14px;margin-bottom:14px;text-align:center}
+  .theme .t1{font-family:var(--px);font-size:9px;color:var(--muted)}
+  .theme .t2{font-family:var(--px);font-size:13px;margin-top:8px;line-height:1.5}
+  .modes{display:grid;gap:14px}
+  .mode{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;width:100%}
+  .mode .ic{width:56px;height:56px;image-rendering:pixelated;flex:0 0 auto}
+  .mode .mt{font-family:var(--px);font-size:12px;line-height:1.5}
+  .mode .md{font-size:19px;color:var(--muted);margin-top:4px}
+  .mode .tag{font-family:var(--px);font-size:8px;background:var(--good);border:2px solid var(--ink);padding:3px 5px;margin-left:6px;vertical-align:middle}
+  .mode .tag.done{background:var(--gold)}
+  .mode.daily{background:#fff1b8}
 
   .hud{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;margin-bottom:12px}
-  .hud .lab{font-family:var(--px);font-size:9px}
-  .hearts{display:flex;gap:6px}
+  .hud .lab{font-family:var(--px);font-size:9px;line-height:1.5}
+  .pips{display:flex;gap:6px;align-items:center}
   .pip{width:14px;height:14px;border:3px solid var(--ink);background:#d8d2c2}
-  .pip.now{background:var(--gold)} .pip.ok{background:var(--good)} .pip.no{background:var(--bad)}
+  .pip.now{background:var(--gold)} .pip.ok{background:var(--good)} .pip.no{background:var(--bad)} .pip.mid{background:var(--sky)}
+  .heart{font-family:var(--px);font-size:12px;color:var(--bad)}
+  .heart.lost{color:#c9c0ad}
   .pts{font-family:var(--px);font-size:11px;text-align:right;min-width:74px}
   .combo{font-family:var(--px);font-size:9px;color:var(--bad);display:block;min-height:10px;margin-top:3px}
 
@@ -53,120 +70,219 @@
   .seg.mid{background:var(--gold)} .seg.low{background:var(--bad)} .seg.off{background:#3a3550}
 
   .pair{display:grid;grid-template-columns:1fr;gap:14px;position:relative}
+  .pair.three{grid-template-columns:1fr}
   .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--px);font-size:12px;background:var(--bad);color:var(--paper);border:3px solid var(--ink);padding:7px 8px;z-index:3;pointer-events:none;box-shadow:3px 3px 0 var(--ink)}
-  .opt{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;min-height:122px;transition:transform .06s steps(2)}
+  .opt{display:flex;gap:14px;align-items:center;text-align:left;padding:16px;min-height:118px;width:100%;transition:transform .06s steps(2)}
   .opt:hover:not([disabled]){transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
-  .opt:active:not([disabled]){transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink)}
-  .opt:focus-visible{outline:4px dashed var(--gold);outline-offset:3px}
+  .opt:focus-visible,.mode:focus-visible,.rk:focus-visible{outline:4px dashed var(--gold);outline-offset:3px}
   .sprite{width:64px;height:64px;image-rendering:pixelated;flex:0 0 auto;animation:bob 1.2s steps(2) infinite}
   @keyframes bob{50%{transform:translateY(-4px)}}
   .otext{flex:1;min-width:0}
   .oname{font-family:var(--px);font-size:12px;line-height:1.5}
-  .osub{font-size:18px;color:#6b6478;margin-top:4px}
+  .osub{font-size:18px;color:var(--muted);margin-top:4px}
   .num{font-family:var(--px);font-size:18px;margin-top:8px;display:none}
-  .num small{font-family:var(--vt);font-size:18px;color:#6b6478;margin-left:6px}
-  .src{font-size:17px;color:#6b6478;margin-top:4px;display:none}
+  .num small{font-family:var(--vt);font-size:18px;color:var(--muted);margin-left:6px}
+  .src{font-size:17px;color:var(--muted);margin-top:4px;display:none}
   .src a{color:inherit}
   .revealed .num,.revealed .src{display:block}
-  .opt.win{background:#c9ffd9}
-  .opt.lose{background:#ffd0d6}
+  .opt.win{background:#c9ffd9} .opt.lose{background:#ffd0d6}
   .opt.win .sprite{animation:jump .5s steps(3) 2}
   @keyframes jump{50%{transform:translateY(-12px)}}
+  .opt.chosen{background:#fff1b8}
+
+  /* Gap slider */
+  .gap{display:none;margin-top:14px;padding:14px}
+  .gap.on{display:block}
+  .gap .gq{font-family:var(--px);font-size:10px;line-height:1.6;text-align:center}
+  .gapval{font-family:var(--px);font-size:22px;text-align:center;margin:10px 0}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:repeating-linear-gradient(90deg,var(--good) 0 10%,var(--gold) 10% 20%);border:3px solid var(--ink);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:30px;background:var(--bad);border:3px solid var(--ink);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:22px;height:26px;background:var(--bad);border:3px solid var(--ink);border-radius:0;cursor:pointer}
+  .ticks{display:flex;justify-content:space-between;font-size:17px;color:var(--muted);margin-top:4px}
+  .gapres{text-align:center;margin-top:8px;font-size:20px;min-height:22px}
+
+  /* Rank five */
+  .rklist{display:grid;gap:10px}
+  .rk{display:flex;gap:12px;align-items:center;padding:10px 12px;text-align:left;width:100%}
+  .rk .sprite{width:44px;height:44px}
+  .rk .slot{font-family:var(--px);font-size:14px;width:34px;height:34px;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:#e9e2cf}
+  .rk.set .slot{background:var(--gold)}
+  .rk.good .slot{background:var(--good)} .rk.bad .slot{background:var(--bad);color:var(--paper)}
+  .rk .rn{font-family:var(--px);font-size:11px;line-height:1.5;flex:1}
+  .rk .rv{font-family:var(--px);font-size:11px;display:none}
+  .rk.revealed .rv{display:block}
+  .rkbar{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
 
   .verdict{font-family:var(--px);font-size:14px;text-align:center;margin:16px 0 6px;min-height:20px;text-shadow:3px 3px 0 var(--ink)}
   .verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)}
   .ratio{text-align:center;color:var(--paper);min-height:24px;text-shadow:2px 2px 0 var(--ink)}
+  .myth{display:none;margin:12px 0 0;padding:10px 12px;font-size:20px}
+  .myth.on{display:block}
+  .myth b{font-family:var(--px);font-size:9px;display:block;margin-bottom:6px;color:#6b2fd1}
+  .crowd{display:none;margin-top:10px;padding:8px 12px;font-size:19px}
+  .crowd.on{display:block}
   .next{display:block;margin:14px auto 0;font-family:var(--px);font-size:12px;padding:14px 22px;background:var(--gold);color:var(--ink);border:4px solid var(--ink);box-shadow:5px 5px 0 var(--ink);visibility:hidden}
   .next.show{visibility:visible;animation:blink 1s steps(2) infinite}
-  .next:active{transform:translate(5px,5px);box-shadow:0 0 0}
   @keyframes blink{50%{filter:brightness(1.25)}}
 
-  .end{display:none;text-align:center;padding:18px 14px}
-  .end .lab{font-family:var(--px);font-size:10px;color:#6b6478}
+  /* End + panels */
+  .panel{text-align:center;padding:18px 14px}
+  .panel .lab{font-family:var(--px);font-size:10px;color:var(--muted)}
   .big{font-family:var(--px);font-size:34px;margin:12px 0 4px}
-  .rank{font-family:var(--px);font-size:11px;margin:8px 0 12px;color:#6b2fd1}
-  .grid{font-size:30px;letter-spacing:4px;margin:6px 0 8px}
-  .stats{display:flex;justify-content:center;gap:18px;margin:12px 0}
+  .rank{font-family:var(--px);font-size:11px;margin:8px 0 12px;color:#6b2fd1;line-height:1.5}
+  .grid{font-size:30px;letter-spacing:4px;margin:6px 0 8px;word-break:break-all}
+  .stats{display:flex;justify-content:center;gap:18px;margin:12px 0;flex-wrap:wrap}
   .stat b{display:block;font-family:var(--px);font-size:16px}
-  .stat span{font-size:17px;color:#6b6478}
+  .stat span{font-size:17px;color:var(--muted)}
   .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-  .bigbtn{font-family:var(--px);font-size:10px;padding:13px 14px;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
-  .bigbtn.red{background:var(--bad);color:var(--paper)} .bigbtn.blue{background:var(--sky);color:var(--ink)}
-  .bigbtn:active{transform:translate(4px,4px);box-shadow:0 0 0}
+  .bigbtn{font-family:var(--px);font-size:10px;padding:13px 14px;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--paper);color:var(--ink)}
+  .bigbtn.red{background:var(--bad);color:var(--paper)} .bigbtn.blue{background:var(--sky)} .bigbtn.gold{background:var(--gold)} .bigbtn.green{background:var(--good)}
   .recap{text-align:left;margin:16px 0 0;border-top:3px dashed var(--ink)}
   .recap div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:2px dashed #c9c0ad;font-size:19px}
-  .recap em{font-style:normal;color:#6b6478;white-space:nowrap}
-  .countdown{color:#6b6478;margin-top:12px}
+  .recap em{font-style:normal;color:var(--muted);white-space:nowrap}
+  .note{color:var(--muted);margin-top:12px;font-size:19px}
+  table.lg{width:100%;border-collapse:collapse;margin-top:12px;font-size:20px;text-align:left}
+  table.lg th{font-family:var(--px);font-size:8px;border-bottom:3px solid var(--ink);padding:6px 4px}
+  table.lg td{border-bottom:2px dashed #c9c0ad;padding:6px 4px}
+  table.lg tr.me td{background:#fff1b8}
+  .field{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .field input{border:3px solid var(--ink);padding:8px 10px;background:#fff;min-width:0;width:220px}
+
+  /* Ladder */
+  .ladderTrack{display:flex;gap:4px;margin:0 0 12px;padding:6px;align-items:flex-end;height:72px}
+  .rung{flex:1;background:#d8d2c2;border:2px solid var(--ink)}
+  .rung.on{background:var(--good)} .rung.top{background:var(--gold)}
+  .cur{padding:10px 12px;margin-bottom:12px;display:flex;gap:12px;align-items:center}
+  .cur .sprite{width:44px;height:44px}
+  .cur .cl{font-family:var(--px);font-size:9px;color:var(--muted)}
+  .cur .cn{font-family:var(--px);font-size:12px;margin-top:6px;line-height:1.5}
+  .rival{margin-top:10px;padding:8px 12px;font-size:19px;text-align:center}
 
   .bit{position:fixed;width:10px;height:10px;z-index:6;pointer-events:none;animation:burst .8s steps(8) forwards}
   @keyframes burst{to{transform:translate(var(--dx),var(--dy));opacity:0}}
-
-  dialog{border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);max-width:520px;width:calc(100% - 28px);background:var(--paper);color:var(--ink);padding:18px;font-family:var(--vt);font-size:21px}
+  dialog{border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink);max-width:540px;width:calc(100% - 28px);background:var(--paper);color:var(--ink);padding:18px;font-family:var(--vt);font-size:21px;max-height:85vh;overflow:auto}
   dialog::backdrop{background:rgba(13,11,26,.7)}
   dialog h2{font-family:var(--px);font-size:14px;margin:0 0 12px}
+  dialog h3{font-family:var(--px);font-size:10px;margin:16px 0 6px}
   dialog li{margin:7px 0} dialog p{margin:8px 0}
   dialog a{color:#6b2fd1}
   .close{float:right}
   footer{margin-top:auto;padding-top:22px;text-align:center;color:var(--paper);font-size:18px;text-shadow:2px 2px 0 var(--ink)}
   footer a{color:var(--gold)}
-  .mute{position:fixed;right:12px;bottom:12px;z-index:4}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;font-family:var(--px);font-size:10px;background:var(--gold);color:var(--ink);border:3px solid var(--ink);padding:10px 12px;opacity:0;pointer-events:none;transition:opacity .2s steps(2)}
+  .toast.on{opacity:1}
 
-  @media (min-width:540px){ .pair{grid-template-columns:1fr 1fr} .opt{flex-direction:column;align-items:flex-start;min-height:210px} }
-  @media (prefers-reduced-motion: reduce){
-    .wrap.shake{animation:none} .wrap.blur{filter:none} .sprite,.opt.win .sprite,.next.show{animation:none} .bit{display:none}
-  }
+  @media (min-width:560px){ .pair{grid-template-columns:1fr 1fr} .pair .opt{flex-direction:column;align-items:flex-start;min-height:200px} .pair.three{grid-template-columns:1fr 1fr 1fr} .pair.three .opt{min-height:190px;padding:12px} .pair.three .oname{font-size:10px} }
+  @media (prefers-reduced-motion: reduce){ .wrap.shake{animation:none} .wrap.blur{filter:none} .sprite,.opt.win .sprite,.next.show{animation:none} .bit{display:none} }
 </style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="scan" aria-hidden="true"></div>
 <div class="flash" id="flash" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <div class="wrap" id="wrap">
   <header>
-    <div class="logo">RISKIER<span>?</span></div>
+    <button class="logo" id="homeBtn" aria-label="Riskier home">RISKIER<span>?</span></button>
     <div class="hbtns">
       <button class="pbtn" id="howBtn" aria-haspopup="dialog">HOW</button>
       <button class="pbtn" id="srcBtn" aria-haspopup="dialog">SOURCES</button>
-      <button class="pbtn" id="muteBtn" aria-pressed="false">SOUND ON</button>
+      <button class="pbtn" id="muteBtn" aria-pressed="false">SFX ON</button>
     </div>
   </header>
 
-  <main id="game">
+  <!-- MENU -->
+  <section class="screen on" id="menu">
+    <div class="theme box"><div class="t1" id="themeWeek">THIS WEEK</div><div class="t2" id="themeName">ALL-STARS</div></div>
+    <div class="modes">
+      <button class="mode box daily" id="mDaily"><img class="ic" alt="" id="icDaily"><div><div class="mt">DAILY <span class="tag" id="dailyTag">NEW</span></div><div class="md">4 head-to-heads, guess the gap, then rank five. Same for everyone.</div></div></button>
+      <button class="mode box" id="mLadder"><img class="ic" alt="" id="icLadder"><div><div class="mt">RISK LADDER</div><div class="md">Climb from the rarest risk to the deadliest in as few steps as you can. Race a friend on the same ladder.</div></div></button>
+      <button class="mode box" id="mSurv"><img class="ic" alt="" id="icSurv"><div><div class="mt">SURVIVAL</div><div class="md">Endless head-to-heads, 3 hearts, faster clock. How long can you last?</div></div></button>
+      <button class="mode box" id="mLeague"><img class="ic" alt="" id="icLeague"><div><div class="mt">LEAGUES</div><div class="md">Start a league, post the link in your group chat, and track the daily standings.</div></div></button>
+    </div>
+  </section>
+
+  <!-- PAIR ROUND (daily, survival) -->
+  <section class="screen" id="play">
     <div class="hud box">
       <span class="lab" id="label">DAILY #1</span>
-      <div class="hearts" id="pips" aria-label="Progress"></div>
+      <div class="pips" id="pips" aria-label="Progress"></div>
       <div class="pts"><span id="ptsNow">0</span> PTS<span class="combo" id="combo"></span></div>
     </div>
-    <p class="q">WHICH KILLS MORE PEOPLE IN THE U.S. <b>EACH YEAR</b>?</p>
+    <p class="q" id="prompt">WHICH KILLS MORE PEOPLE IN THE U.S. <b>EACH YEAR</b>?</p>
     <div class="timer box" id="timer" aria-label="Time left"></div>
     <div class="pair">
       <button class="opt box" id="optA"></button>
-      <div class="vs">VS</div>
+      <div class="vs" id="vs">VS</div>
       <button class="opt box" id="optB"></button>
+    </div>
+    <div class="gap box" id="gap">
+      <div class="gq" id="gapQ">HOW MANY TIMES MORE?</div>
+      <div class="gapval" id="gapVal">3×</div>
+      <input type="range" id="gapRange" min="0" max="100" value="48" aria-label="Guess how many times more">
+      <div class="ticks"><span>1×</span><span>3×</span><span>10×</span><span>30×</span><span>100×</span></div>
+      <div class="row"><button class="bigbtn gold" id="gapGo">LOCK IT IN</button></div>
+      <div class="gapres" id="gapRes"></div>
     </div>
     <div class="verdict" id="verdict" aria-live="polite"></div>
     <div class="ratio" id="ratio"></div>
+    <div class="myth box" id="myth"><b>WHY YOUR GUT LIES</b><span id="mythText"></span></div>
+    <div class="crowd box" id="crowd"></div>
     <button class="next" id="nextBtn">NEXT ▶</button>
-  </main>
+  </section>
 
-  <section class="end box" id="end" aria-live="polite">
-    <div class="lab" id="endLabel">DAILY #1</div>
-    <div class="big" id="bigPts">0</div>
-    <div style="font-family:var(--px);font-size:10px">POINTS · <span id="score">0/5</span> RIGHT</div>
-    <div class="rank" id="rank"></div>
-    <div class="grid" id="grid"></div>
-    <div class="stats">
-      <div class="stat"><b id="stPlayed">0</b><span>played</span></div>
-      <div class="stat"><b id="stStreak">0</b><span>day streak</span></div>
-      <div class="stat"><b id="stBest">0</b><span>best score</span></div>
+  <!-- RANK FIVE -->
+  <section class="screen" id="rankScr">
+    <div class="hud box">
+      <span class="lab" id="rLabel">FINALE</span>
+      <div class="pips" id="rPips"></div>
+      <div class="pts"><span id="rPts">0</span> PTS</div>
     </div>
-    <div class="row">
-      <button class="bigbtn red" id="shareBtn">SHARE</button>
-      <button class="bigbtn blue" id="practiceBtn">PRACTICE</button>
+    <p class="q">FINALE: TAP FROM <b>DEADLIEST</b> TO <b>LEAST DEADLY</b></p>
+    <div class="rklist" id="rkList"></div>
+    <div class="rkbar"><button class="bigbtn" id="rkUndo">UNDO</button><button class="bigbtn gold" id="rkGo" disabled>LOCK IT IN</button></div>
+    <div class="verdict" id="rVerdict"></div>
+    <button class="next" id="rNext">RESULTS ▶</button>
+  </section>
+
+  <!-- LADDER -->
+  <section class="screen" id="ladder">
+    <div class="hud box">
+      <span class="lab" id="lLabel">RISK LADDER</span>
+      <div class="pips" id="lHearts"></div>
+      <div class="pts"><span id="lSteps">0</span> STEPS<span class="combo" id="lTime">0s</span></div>
     </div>
-    <div class="recap" id="recap"></div>
-    <div class="countdown" id="countdown"></div>
+    <div class="ladderTrack box" id="lTrack" aria-hidden="true"></div>
+    <div class="cur box"><img class="sprite" alt="" id="lCurImg"><div><div class="cl">YOU ARE AT</div><div class="cn" id="lCur"></div></div></div>
+    <p class="q">STEP UP: PICK ONE THAT KILLS <b>MORE</b> PEOPLE. BIGGER JUMPS = FEWER STEPS.</p>
+    <div class="pair three" id="lOpts"></div>
+    <div class="verdict" id="lVerdict"></div>
+    <div class="rival box" id="lRival" style="display:none"></div>
+  </section>
+
+  <!-- END / RESULTS -->
+  <section class="screen" id="end">
+    <div class="panel box">
+      <div class="lab" id="endLabel">DAILY #1</div>
+      <div class="big" id="bigPts">0</div>
+      <div style="font-family:var(--px);font-size:10px" id="endSub">POINTS</div>
+      <div class="rank" id="rank"></div>
+      <div class="grid" id="grid"></div>
+      <div class="stats" id="stats"></div>
+      <div class="row" id="endBtns"></div>
+      <div class="recap" id="recap"></div>
+      <div class="note" id="endNote"></div>
+    </div>
+  </section>
+
+  <!-- LEAGUE -->
+  <section class="screen" id="league">
+    <div class="panel box">
+      <div class="lab">LEAGUE</div>
+      <div class="big" style="font-size:18px" id="lgName">NO LEAGUE YET</div>
+      <div id="lgBody"></div>
+    </div>
   </section>
 
   <footer>
@@ -175,75 +291,129 @@
   </footer>
 </div>
 
-
 <dialog id="howDlg">
   <button class="pbtn close" data-close>X</button>
   <h2>HOW TO PLAY</h2>
+  <h3>DAILY</h3>
   <ul>
-    <li>5 head-to-heads a day. Everyone gets the same five.</li>
-    <li>Tap the one that kills more people in the U.S. each year.</li>
-    <li>Be quick: a right answer is worth 100 points plus up to 100 more for speed.</li>
-    <li>Get 2 or more in a row for a combo bonus.</li>
-    <li>The world heats up when you're right and goes dark when you miss.</li>
+    <li>Rounds 1–4: tap the one that kills more people in the U.S. each year. Faster = more points.</li>
+    <li>Then guess how many times more. The closer you are, the bigger the bonus.</li>
+    <li>Round 5 is the finale: put five risks in order from deadliest to least.</li>
+    <li>Everyone gets the same puzzle. Each week has a theme.</li>
   </ul>
-  <p>Keys: 1 or ← picks the left card, 2 or → picks the right, Enter goes on.</p>
+  <h3>RISK LADDER</h3>
+  <ul><li>Start at the rarest risk. Each step, pick a card that kills more people. Reach the top in as few steps as you can. A wrong step costs a heart. Send a friend the same ladder and race.</li></ul>
+  <h3>SURVIVAL</h3>
+  <ul><li>Endless head-to-heads with a 7-second clock and 3 hearts.</li></ul>
+  <h3>LEAGUES</h3>
+  <ul><li>Start a league, play the daily, then post your league link in the group chat. Each friend adds their score and posts the updated link.</li></ul>
+  <p>The world heats up when you're right and goes dark when you miss.</p>
 </dialog>
 
 <dialog id="srcDlg">
   <button class="pbtn close" data-close>X</button>
   <h2>SOURCES</h2>
-  <p>Every number in the game and the years it covers.</p>
+  <p>Every number in the game and the years it covers. Some are multi-year averages and some are a single recent year.</p>
   <ul id="srcList"></ul>
 </dialog>
 
+<dialog id="nameDlg">
+  <h2>YOUR PLAYER NAME</h2>
+  <p>Shown to friends in leagues and races. Stored only in this browser.</p>
+  <div class="field"><input id="nameIn" maxlength="14" placeholder="e.g. ADITYA" aria-label="Player name"><button class="bigbtn gold" id="nameGo">OK</button></div>
+</dialog>
+
 <script>
-// ---------- Data: U.S. deaths per year (checked Dec 2026) ----------
+// =====================================================================
+// DATA · U.S. deaths per year (checked Dec 2026). "why" = one-line myth-buster.
+// =====================================================================
 const NWS='https://www.weather.gov/media/hazstat/81year_2025.pdf';
 const ITEMS=[
-  {id:'traffic',name:'Car crashes',emoji:'🚗',n:36640,period:'2025 estimate',src:'NHTSA',url:'https://www.nhtsa.gov/press-releases/traffic-deaths-2025-early-estimates-2024-annual'},
-  {id:'drown',name:'Drowning',emoji:'🌊',n:4083,period:'avg/yr 2012–2021',src:'CDC',url:'https://www.cdc.gov/drowning/facts/'},
-  {id:'boat',name:'Boating',emoji:'🚤',n:556,period:'2024',src:'U.S. Coast Guard (via Alabama Public Health)',url:'https://www.alabamapublichealth.gov/injuryprevention/water.html'},
-  {id:'heat',name:'Extreme heat',emoji:'🥵',n:279,period:'10-yr avg',src:'National Weather Service',url:NWS},
-  {id:'flood',name:'Floods',emoji:'🌧️',n:118,period:'10-yr avg',src:'National Weather Service',url:NWS},
-  {id:'rip',name:'Rip currents',emoji:'🏖️',n:76,period:'10-yr avg',src:'National Weather Service',url:NWS},
-  {id:'bees',name:'Bee & wasp stings',emoji:'🐝',n:72,period:'avg/yr 2011–2021',src:'CDC',url:'https://www.cdc.gov/mmwr/volumes/72/wr/mm7227a6.htm'},
-  {id:'wind',name:'High winds',emoji:'🌬️',n:57,period:'10-yr avg',src:'National Weather Service',url:NWS},
-  {id:'tornado',name:'Tornadoes',emoji:'🌪️',n:51,period:'10-yr avg',src:'National Weather Service',url:NWS},
-  {id:'dogs',name:'Dog attacks',emoji:'🐕',n:43,period:'avg/yr 2011–2021',src:'CDC',url:'https://www.cdc.gov/mmwr/volumes/72/wr/mm7236a6.htm'},
-  {id:'cold',name:'Extreme cold',emoji:'🥶',n:35,period:'10-yr avg',src:'National Weather Service',url:NWS},
-  {id:'winter',name:'Winter storms',emoji:'❄️',n:27,period:'10-yr avg',src:'National Weather Service',url:NWS},
-  {id:'hurricane',name:'Hurricanes',emoji:'🌀',n:25,period:'10-yr avg',src:'National Weather Service',url:NWS},
-  {id:'lightning',name:'Lightning',emoji:'⚡',n:19,period:'10-yr avg',src:'National Weather Service',url:NWS},
-  {id:'fireworks',name:'Fireworks',emoji:'🎆',n:15,period:'2025',src:'CPSC',url:'https://cpsc.gov/Newsroom/News-Releases/2026/CPSC-Shares-Fireworks-Safety-Tips-as-America-Turns-250'},
-  {id:'snakes',name:'Venomous snakes',emoji:'🐍',n:6,period:'avg/yr 2001–2015',src:'Southern Medical Journal',url:'https://sma.org/southern-medical-journal/article/fatal-and-nonfatal-snakebite-injuries-reported-in-the-united-states/'},
-  {id:'spiders',name:'Venomous spiders',emoji:'🕷️',n:6.3,period:'avg/yr 2010–2015',src:'CDC NCHS',url:'https://blogs.cdc.gov/nchs/2017/05/31/3642'},
-  {id:'shark',name:'Shark attacks',emoji:'🦈',n:1,period:'2025',src:'International Shark Attack File',url:'https://www.floridamuseum.ufl.edu/science/global-shark-bites-return-to-average-in-2025-with-smaller-proportion-in-the-united-states/'}
+  {id:'traffic',name:'Car crashes',emoji:'🚗',n:36640,period:'2025 estimate',src:'NHTSA',url:'https://www.nhtsa.gov/press-releases/traffic-deaths-2025-early-estimates-2024-annual',tags:['all'],why:'Cars kill more Americans than everything else in this game combined. Because we drive every day, the risk stops feeling like a risk.'},
+  {id:'drown',name:'Drowning',emoji:'🌊',n:4083,period:'avg/yr 2012–2021',src:'CDC',url:'https://www.cdc.gov/drowning/facts/',tags:['all','water'],why:'Drowning is usually quiet. People in trouble often can\u2019t wave or shout, so it rarely looks like the movies.'},
+  {id:'boat',name:'Boating',emoji:'🚤',n:556,period:'2024',src:'U.S. Coast Guard (via Alabama Public Health)',url:'https://www.alabamapublichealth.gov/injuryprevention/water.html',tags:['all','water'],why:'Recreational boating killed 556 people in 2024. A day on the lake feels safe, which is exactly why people skip the life jacket.'},
+  {id:'heat',name:'Extreme heat',emoji:'🥵',n:279,period:'10-yr avg',src:'National Weather Service',url:NWS,tags:['all','weather'],why:'Heat is the deadliest weather in these records, but it is invisible. No funnel cloud, no flood water, so we underrate it.'},
+  {id:'flood',name:'Floods',emoji:'🌧️',n:118,period:'10-yr avg',src:'National Weather Service',url:NWS,tags:['all','weather','water'],why:'Floods kill more people on average than tornadoes or hurricanes. Driving into moving water is a classic trap: turn around, don\u2019t drown.'},
+  {id:'rip',name:'Rip currents',emoji:'🏖️',n:76,period:'10-yr avg',src:'National Weather Service',url:NWS,tags:['all','weather','water'],why:'Rip currents can pull strong swimmers away from shore. The escape is to swim parallel to the beach, not against the current.'},
+  {id:'bees',name:'Bee & wasp stings',emoji:'🐝',n:72,period:'avg/yr 2011–2021',src:'CDC',url:'https://www.cdc.gov/mmwr/volumes/72/wr/mm7227a6.htm',tags:['all','wild'],why:'Stings kill more Americans than sharks, snakes and spiders combined. The danger is usually a severe allergic reaction, not the venom itself.'},
+  {id:'wind',name:'High winds',emoji:'🌬️',n:57,period:'10-yr avg',src:'National Weather Service',url:NWS,tags:['all','weather'],why:'Plain high wind, with no tornado involved, kills about as many people a year as tornadoes do.'},
+  {id:'tornado',name:'Tornadoes',emoji:'🌪️',n:51,period:'10-yr avg',src:'National Weather Service',url:NWS,tags:['all','weather'],why:'Tornadoes are dramatic and make huge news, so they feel deadlier than quieter killers like heat and floods.'},
+  {id:'dogs',name:'Dog attacks',emoji:'🐕',n:43,period:'avg/yr 2011–2021',src:'CDC',url:'https://www.cdc.gov/mmwr/volumes/72/wr/mm7236a6.htm',tags:['all','wild'],why:'Dog attack deaths rose sharply after 2018, reaching 81 in 2021, but they are still rare compared with how often dogs and people meet.'},
+  {id:'cold',name:'Extreme cold',emoji:'🥶',n:35,period:'10-yr avg',src:'National Weather Service',url:NWS,tags:['all','weather'],why:'In these weather records, extreme heat kills about eight times as many people a year as extreme cold.'},
+  {id:'winter',name:'Winter storms',emoji:'❄️',n:27,period:'10-yr avg',src:'National Weather Service',url:NWS,tags:['all','weather'],why:'Winter storm deaths swing a lot year to year: 10 in 2025 against a 10-year average of 27.'},
+  {id:'hurricane',name:'Hurricanes',emoji:'🌀',n:25,period:'10-yr avg',src:'National Weather Service',url:NWS,tags:['all','weather','water'],why:'Hurricane deaths depend on a few big storms: zero in 2025, far higher in bad years. Averages hide the spikes.'},
+  {id:'lightning',name:'Lightning',emoji:'⚡',n:19,period:'10-yr avg',src:'National Weather Service',url:NWS,tags:['all','weather'],why:'Lightning deaths have dropped a lot since the early 2000s. "When thunder roars, go indoors" is part of why.'},
+  {id:'fireworks',name:'Fireworks',emoji:'🎆',n:15,period:'2025',src:'CPSC',url:'https://cpsc.gov/Newsroom/News-Releases/2026/CPSC-Shares-Fireworks-Safety-Tips-as-America-Turns-250',tags:['all'],why:'Deaths are rare, but about 13,000 people went to the ER for fireworks injuries in 2025, many of them to the hands and fingers.'},
+  {id:'snakes',name:'Venomous snakes',emoji:'🐍',n:6,period:'avg/yr 2001–2015',src:'Southern Medical Journal',url:'https://sma.org/southern-medical-journal/article/fatal-and-nonfatal-snakebite-injuries-reported-in-the-united-states/',tags:['all','wild'],why:'Thousands of venomous snakebites happen each year, but antivenom and fast care mean very few are fatal.'},
+  {id:'spiders',name:'Venomous spiders',emoji:'🕷️',n:6.3,period:'avg/yr 2010–2015',src:'CDC NCHS',url:'https://blogs.cdc.gov/nchs/2017/05/31/3642',tags:['all','wild'],why:'Spiders top many lists of fears, yet U.S. spider deaths averaged about six a year.'},
+  {id:'shark',name:'Shark attacks',emoji:'🦈',n:1,period:'2025',src:'International Shark Attack File',url:'https://www.floridamuseum.ufl.edu/science/global-shark-bites-return-to-average-in-2025-with-smaller-proportion-in-the-united-states/',tags:['all','wild','water'],why:'The U.S. had 25 unprovoked shark bites in 2025 and one death. Vivid news coverage makes sharks feel far more dangerous than they are.'}
 ];
-const ROUNDS=5, TIME=10;
+const SCARY=new Set(['shark','snakes','spiders','tornado','lightning','hurricane','fireworks']);
+// Weekly themes rotate by ISO-ish week number. Add special weeks to SPECIAL (date ranges, local time).
+const THEMES=[
+  {key:'all',name:'ALL-STARS',tag:'all'},
+  {key:'weather',name:'WEATHER WEEK',tag:'weather'},
+  {key:'water',name:'WATER WEEK',tag:'water'},
+  {key:'all2',name:'ALL-STARS',tag:'all'}
+];
+const SPECIAL=[ // e.g. a July 4th fireworks week or Shark Week, once there is enough data for them
+];
+const ROUNDS=5, PAIR_ROUNDS=4, TIME=10, SURV_TIME=7, HEARTS=3;
 const EPOCH=Date.UTC(2026,11,23); // Daily #1 = Dec 23, 2026 (reset to launch day)
+const STATS_URL=null; // "You vs everyone": set to a backend endpoint later. Hidden while null; never shows made-up numbers.
 const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ---------- Helpers ----------
+// =====================================================================
+// HELPERS
+// =====================================================================
 const $=id=>document.getElementById(id);
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,rnd){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function dayNumber(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5)+1}
+function dayIndex(d){return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5)}
 function fmt(n){return n<10&&n%1?n.toFixed(1):Math.round(n).toLocaleString('en-US')}
-const store={get(k,d){try{const v=localStorage.getItem('riskier2:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('riskier2:'+k,JSON.stringify(v))}catch(e){}}};
+function fmtX(r){return r<10?(Math.round(r*10)/10)+'×':Math.round(r)+'×'}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('riskier3:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('riskier3:'+k,JSON.stringify(v))}catch(e){}}};
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1800)}
+function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(s){try{s=s.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}}
+const ratioOf=(a,b)=>Math.max(a.n,b.n)/Math.min(a.n,b.n);
+const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+function pageURL(){return location.href.split('#')[0]}
+async function copyOrShare(text,label){
+  try{ if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){ await navigator.share({text}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  try{ await navigator.clipboard.writeText(text); toast(label||'COPIED!'); }catch(e){ prompt('Copy this:',text); }
+}
 
-function buildPairs(seed){
-  const rnd=mulberry32(seed);
-  for(let attempt=0;attempt<500;attempt++){
-    const pool=ITEMS.slice().sort(()=>rnd()-0.5), used=new Set(), pairs=[];
-    for(let i=0;i<pool.length&&pairs.length<ROUNDS;i++){
-      const a=pool[i]; if(used.has(a.id)) continue;
-      for(let j=i+1;j<pool.length;j++){
-        const b=pool[j]; if(used.has(b.id)) continue;
-        const r=Math.max(a.n,b.n)/Math.min(a.n,b.n);
-        if(r>=1.25&&r<=25){used.add(a.id);used.add(b.id);pairs.push(rnd()<0.5?[a,b]:[b,a]);break;}
+// Theme for a date
+function themeFor(d){
+  const k=ymd(d);
+  for(const s of SPECIAL) if(k>=s.start&&k<=s.end) return s;
+  const wk=Math.floor((dayIndex(d)+3)/7); // weeks start Monday-ish relative to epoch
+  return THEMES[((wk%THEMES.length)+THEMES.length)%THEMES.length];
+}
+const pool=tag=>ITEMS.filter(i=>i.tags.includes(tag));
+
+// Daily puzzle: 4 pairs + 5 items to rank
+function buildDaily(seed,tag){
+  const rnd=mulberry32(seed), items=pool(tag), allowReuse=items.length<12;
+  for(let attempt=0;attempt<800;attempt++){
+    const list=shuffle(items,rnd), used=new Set(), seen=new Set(), pairs=[];
+    for(let i=0;i<list.length&&pairs.length<PAIR_ROUNDS;i++){
+      const a=list[i]; if(!allowReuse&&used.has(a.id)) continue;
+      for(let j=i+1;j<list.length;j++){
+        const b=list[j]; if(!allowReuse&&used.has(b.id)) continue;
+        const pk=[a.id,b.id].sort().join('|'); if(seen.has(pk)) continue;
+        const r=ratioOf(a,b);
+        if(r>=1.25&&r<=40){used.add(a.id);used.add(b.id);seen.add(pk);pairs.push(rnd()<.5?[a,b]:[b,a]);break;}
       }
     }
-    if(pairs.length===ROUNDS) return pairs;
+    if(pairs.length<PAIR_ROUNDS) continue;
+    // rank five: distinct values at least 1.15x apart
+    const cand=shuffle(items,rnd), five=[];
+    for(const c of cand){ if(five.length===5) break; if(five.every(f=>ratioOf(f,c)>=1.15)) five.push(c); }
+    if(five.length===5) return {pairs,five};
   }
   return null;
 }
@@ -259,202 +429,383 @@ function sprite(emoji){
   return spriteCache[emoji]=c.toDataURL();
 }
 
-// ---------- Animated pixel background driven by "heat" (-1 dark ... +1 bright green) ----------
+// =====================================================================
+// BACKGROUND · animated pixels driven by heat (-1 dark ... +1 bright)
+// =====================================================================
 const bg=$('bg'), g=bg.getContext('2d');
 let heat=0, heatShown=0, cells=[], CELL=22;
-const PAL={ // [base, highlight] per mood
-  cold:[[10,6,12],[70,14,30]],
-  mid:[[27,24,64],[90,70,200]],
-  hot:[[16,90,48],[255,226,70]]
-};
-function mix(a,b,t){return a.map((v,i)=>v+(b[i]-v)*t)}
-function moodColors(h){
-  if(h>=0) return [mix(PAL.mid[0],PAL.hot[0],h),mix(PAL.mid[1],PAL.hot[1],h)];
-  return [mix(PAL.mid[0],PAL.cold[0],-h),mix(PAL.mid[1],PAL.cold[1],-h)];
-}
-function resize(){
-  const s=Math.max(1,Math.round(Math.max(innerWidth,innerHeight)/36));
-  CELL=Math.max(16,Math.min(28,Math.round(innerWidth/18)));
-  bg.width=Math.ceil(innerWidth/CELL); bg.height=Math.ceil(innerHeight/CELL);
-  cells=[]; for(let i=0;i<bg.width*bg.height;i++) cells.push({p:Math.random()*6.28,s:.6+Math.random()*1.6,k:Math.random()});
-}
+const PAL={cold:[[10,6,12],[70,14,30]],mid:[[27,24,64],[90,70,200]],hot:[[16,90,48],[255,226,70]]};
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function moodColors(h){return h>=0?[mix(PAL.mid[0],PAL.hot[0],h),mix(PAL.mid[1],PAL.hot[1],h)]:[mix(PAL.mid[0],PAL.cold[0],-h),mix(PAL.mid[1],PAL.cold[1],-h)]}
+function resize(){CELL=Math.max(16,Math.min(28,Math.round(innerWidth/18)));bg.width=Math.ceil(innerWidth/CELL);bg.height=Math.ceil(innerHeight/CELL);cells=[];for(let i=0;i<bg.width*bg.height;i++)cells.push({p:Math.random()*6.28,s:.6+Math.random()*1.6,k:Math.random()})}
 addEventListener('resize',resize); resize();
-let last=0;
+let lastFrame=0;
 function draw(t){
   requestAnimationFrame(draw);
-  if(t-last<66) return; last=t; // ~15 fps for a retro feel
+  if(t-lastFrame<66) return; lastFrame=t;
   heatShown+=(heat-heatShown)*0.12;
-  const [base,hi]=moodColors(heatShown);
-  const img=g.createImageData(bg.width,bg.height), d=img.data, sec=t/1000;
+  const [base,hi]=moodColors(heatShown), img=g.createImageData(bg.width,bg.height), d=img.data, sec=t/1000;
   for(let y=0;y<bg.height;y++)for(let x=0;x<bg.width;x++){
     const i=y*bg.width+x, c=cells[i];
-    // rolling wave + per-cell twinkle; more energy when hot
-    const wave=Math.sin(x*.35+y*.22-sec*(1.2+Math.max(0,heatShown)*1.8))*.5+.5;
-    const tw=Math.sin(sec*c.s*2+c.p)*.5+.5;
-    let v=Math.min(1,wave*.55+tw*.35*c.k+(heatShown>0?heatShown*.15:0));
-    if(heatShown<0) v*=1+heatShown*.6; // darker and calmer when cold
-    v=Math.round(v*4)/4; // quantize to 5 steps for an 8-bit look
-    const col=mix(base,hi,v);
-    d[i*4]=col[0]; d[i*4+1]=col[1]; d[i*4+2]=col[2]; d[i*4+3]=255;
+    const wave=Math.sin(x*.35+y*.22-sec*(1.2+Math.max(0,heatShown)*1.8))*.5+.5, tw=Math.sin(sec*c.s*2+c.p)*.5+.5;
+    let v=Math.min(1,wave*.55+tw*.35*c.k+(heatShown>0?heatShown*.15:0)); if(heatShown<0) v*=1+heatShown*.6;
+    v=Math.round(v*4)/4; const col=mix(base,hi,v);
+    d[i*4]=col[0];d[i*4+1]=col[1];d[i*4+2]=col[2];d[i*4+3]=255;
   }
   g.putImageData(img,0,0);
 }
 requestAnimationFrame(draw);
+const bump=ok=>{heat=ok?Math.min(1,heat+0.4):Math.max(-1,heat-0.5)};
 
-// ---------- 8-bit sound ----------
+// =====================================================================
+// SOUND + EFFECTS
+// =====================================================================
 let ac=null, muted=store.get('muted',false);
-function beep(notes){
-  if(muted) return;
-  try{
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-    let t=ac.currentTime;
-    notes.forEach(([f,d])=>{const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.07,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.9;});
-  }catch(e){}
-}
-const SFX={good:()=>beep([[660,.08],[880,.08],[1320,.14]]),bad:()=>beep([[220,.12],[165,.12],[110,.22]]),tick:()=>beep([[1000,.03]]),win:()=>beep([[523,.1],[659,.1],[784,.1],[1047,.25]])};
-function setMute(){ $('muteBtn').textContent=muted?'♪ OFF':'♪ ON'; $('muteBtn').setAttribute('aria-pressed',String(muted)); }
+function beep(notes){ if(muted) return; try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); let t=ac.currentTime; notes.forEach(([f,d])=>{const o=ac.createOscillator(),v=ac.createGain();o.type='square';o.frequency.value=f;v.gain.setValueAtTime(.07,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.9;}); }catch(e){} }
+const SFX={good:()=>beep([[660,.08],[880,.08],[1320,.14]]),bad:()=>beep([[220,.12],[165,.12],[110,.22]]),tick:()=>beep([[1000,.03]]),win:()=>beep([[523,.1],[659,.1],[784,.1],[1047,.25]]),blip:()=>beep([[740,.05]])};
+function setMute(){ $('muteBtn').textContent=muted?'SFX OFF':'SFX ON'; $('muteBtn').setAttribute('aria-pressed',String(muted)); }
 setMute();
-
-// ---------- Effects ----------
-function flash(kind){const f=$('flash'); f.className='flash'; void f.offsetWidth; f.className='flash '+(kind==='good'?'g':'r');}
+function flash(kind){const f=$('flash');f.className='flash';void f.offsetWidth;f.className='flash '+(kind==='good'?'g':'r')}
 function shake(){ if(reduceMotion) return; const w=$('wrap'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake','blur'); setTimeout(()=>w.classList.remove('blur'),280); setTimeout(()=>w.classList.remove('shake'),420); }
-function burst(el){
-  if(reduceMotion) return;
-  const r=el.getBoundingClientRect(), cols=['#2ee86b','#ffd23f','#5ad1ff','#ff7ad9','#fff8e7'];
-  for(let i=0;i<26;i++){
-    const b=document.createElement('div'); b.className='bit';
-    b.style.left=(r.left+r.width/2)+'px'; b.style.top=(r.top+r.height/2)+'px';
-    b.style.background=cols[i%cols.length];
-    const a=Math.random()*6.28, dist=80+Math.random()*140;
-    b.style.setProperty('--dx',Math.cos(a)*dist+'px'); b.style.setProperty('--dy',Math.sin(a)*dist+'px');
-    document.body.appendChild(b); setTimeout(()=>b.remove(),850);
-  }
+function burst(el){ if(reduceMotion||!el) return; const r=el.getBoundingClientRect(), cols=['#2ee86b','#ffd23f','#5ad1ff','#ff7ad9','#fff8e7']; for(let i=0;i<26;i++){ const b=document.createElement('div'); b.className='bit'; b.style.left=(r.left+r.width/2)+'px'; b.style.top=(r.top+r.height/2)+'px'; b.style.background=cols[i%cols.length]; const a=Math.random()*6.28, dist=80+Math.random()*140; b.style.setProperty('--dx',Math.cos(a)*dist+'px'); b.style.setProperty('--dy',Math.sin(a)*dist+'px'); document.body.appendChild(b); setTimeout(()=>b.remove(),850);} }
+function good(el){flash('good');SFX.good();burst(el);bump(true)}
+function bad(){flash('bad');SFX.bad();shake();bump(false)}
+
+// =====================================================================
+// SCREENS
+// =====================================================================
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id)); window.scrollTo(0,0); }
+let clock=null; const stopClock=()=>{clearInterval(clock);clock=null};
+
+const today=new Date(), dayNo=dayIndex(today)+1, key=ymd(today), theme=themeFor(today);
+function menu(){
+  stopClock(); heat=0;
+  $('themeWeek').textContent='THIS WEEK · DAILY #'+dayNo;
+  $('themeName').textContent=theme.name;
+  const done=store.get('daily-'+key,null);
+  $('dailyTag').textContent = done&&done.finished ? 'DONE' : 'NEW';
+  $('dailyTag').classList.toggle('done',!!(done&&done.finished));
+  $('icDaily').src=sprite('📅'); $('icLadder').src=sprite('🪜'); $('icSurv').src=sprite('❤️'); $('icLeague').src=sprite('🏆');
+  show('menu');
 }
 
-// ---------- Game state ----------
-let mode='daily', pairs=[], idx=0, results=[], timerId=null, left=TIME, startedAt=0;
-const dayNo=dayNumber(), key=ymd(new Date());
-const total=()=>results.reduce((s,r)=>s+r.pts,0);
-function comboNow(){let c=0;for(let i=results.length-1;i>=0&&results[i].ok;i--)c++;return c}
-function heatFrom(res){let h=0;res.forEach(r=>{h=r.ok?Math.min(1,h+0.4):Math.max(-1,h-0.5)});return h}
-
-function startDaily(){
-  mode='daily'; pairs=buildPairs(Number(key.replace(/-/g,'')));
-  const saved=store.get('day-'+key,null); results=saved?saved.results:[]; idx=results.length;
-  heat=heatFrom(results);
-  $('label').textContent='DAILY #'+dayNo;
-  if(idx>=ROUNDS) showEnd(); else {showGame(); render();}
-}
-function startPractice(){
-  mode='practice'; pairs=buildPairs(Math.floor(Math.random()*1e9)); results=[]; idx=0; heat=0;
-  $('label').textContent='PRACTICE'; showGame(); render();
-}
-function showGame(){ $('game').style.display='block'; $('end').style.display='none'; }
-
-function hud(){
-  $('pips').innerHTML='';
-  for(let i=0;i<ROUNDS;i++){const p=document.createElement('span');p.className='pip'+(results[i]?(results[i].ok?' ok':' no'):'')+(i===idx&&!results[i]?' now':'');$('pips').appendChild(p);}
-  $('ptsNow').textContent=total();
-  const c=comboNow(); $('combo').textContent=c>=2?'COMBO x'+c:'';
-}
-function drawTimer(){
-  const t=$('timer'); t.innerHTML='';
-  for(let i=0;i<TIME;i++){const s=document.createElement('div');s.className='seg'+(i>=left?' off':left<=3?' low':left<=6?' mid':'');t.appendChild(s);}
-}
-function fill(btn,item){
+// ---------- shared card rendering ----------
+function card(btn,item,sub){
   btn.className='opt box'; btn.disabled=false;
-  btn.innerHTML=`<img class="sprite" alt="" src="${sprite(item.emoji)}"><div class="otext"><div class="oname">${item.name.toUpperCase()}</div><div class="osub">deaths per year in the U.S.</div><div class="num"><span class="count">0</span><small>/yr</small></div><div class="src">${item.period} · <a href="${item.url}" target="_blank" rel="noopener">${item.src}</a></div></div>`;
+  btn.innerHTML=`<img class="sprite" alt="" src="${sprite(item.emoji)}"><div class="otext"><div class="oname">${esc(item.name.toUpperCase())}</div><div class="osub">${sub||'deaths per year in the U.S.'}</div><div class="num"><span class="count">0</span><small>/yr</small></div><div class="src">${esc(item.period)} · <a href="${item.url}" target="_blank" rel="noopener">${esc(item.src)}</a></div></div>`;
   btn.setAttribute('aria-label',item.name);
 }
-function render(){
-  const [a,b]=pairs[idx]; fill($('optA'),a); fill($('optB'),b);
-  $('verdict').textContent=''; $('verdict').className='verdict'; $('ratio').textContent='';
-  $('nextBtn').classList.remove('show'); hud();
-  left=TIME; drawTimer(); startedAt=performance.now(); clearInterval(timerId);
-  timerId=setInterval(()=>{ left--; drawTimer(); if(left<=3&&left>0) SFX.tick(); if(left<=0){clearInterval(timerId); pick(null);} },1000);
+function countUp(el,target){ if(!el) return; const s=performance.now(); (function step(t){const p=Math.min(1,(t-s)/650),e=1-Math.pow(1-p,3);el.textContent=fmt(target*e);if(p<1)requestAnimationFrame(step);else el.textContent=fmt(target)})(s); }
+function drawTimer(left,total){ const t=$('timer'); t.innerHTML=''; for(let i=0;i<10;i++){ const filled=i<Math.ceil(left/total*10); const s=document.createElement('div'); s.className='seg'+(!filled?' off':left/total<=.3?' low':left/total<=.6?' mid':''); t.appendChild(s);} }
+function mythFor(a,b){ const s=[a,b].find(x=>SCARY.has(x.id)); return (s||(a.n>b.n?a:b)).why; }
+
+// =====================================================================
+// DAILY · 4 pick + gap rounds, then rank five
+// =====================================================================
+let D=null; // daily/survival session
+function startDaily(){
+  const puzzle=buildDaily(Number(key.replace(/-/g,'')),theme.tag);
+  const saved=store.get('daily-'+key,null);
+  D={mode:'daily',puzzle,results:saved?saved.results:[],rank:saved?saved.rank:null,idx:0,finished:saved&&saved.finished};
+  D.idx=D.results.length;
+  heat=0; D.results.forEach(r=>bump(r.ok));
+  if(D.finished) return dailyEnd();
+  if(D.idx>=PAIR_ROUNDS) return startRank();
+  $('label').textContent='DAILY #'+dayNo+' · '+theme.name; show('play'); pairRound();
 }
-function countUp(el,target){const s=performance.now();(function step(t){const p=Math.min(1,(t-s)/650),e=1-Math.pow(1-p,3);el.textContent=fmt(target*e);if(p<1)requestAnimationFrame(step);else el.textContent=fmt(target)})(s)}
+function saveDaily(){ if(D.mode==='daily') store.set('daily-'+key,{results:D.results,rank:D.rank,finished:!!D.finished}); }
+const total=()=>D.results.reduce((s,r)=>s+r.pts,0)+(D.rank?D.rank.pts:0);
+function combo(){let c=0;for(let i=D.results.length-1;i>=0&&D.results[i].ok;i--)c++;return c}
+function hud(){
+  const p=$('pips'); p.innerHTML='';
+  if(D.mode==='survival'){ for(let i=0;i<HEARTS;i++){const h=document.createElement('span');h.className='heart'+(i>=D.hearts?' lost':'');h.textContent='♥';p.appendChild(h);} }
+  else for(let i=0;i<ROUNDS;i++){const s=document.createElement('span'),r=D.results[i];s.className='pip'+(i<PAIR_ROUNDS?(r?(r.ok?' ok':' no'):(i===D.idx?' now':'')):(D.rank?' mid':(D.idx>=PAIR_ROUNDS?' now':'')));p.appendChild(s);}
+  $('ptsNow').textContent=total();
+  const c=combo(); $('combo').textContent=c>=2?'COMBO x'+c:'';
+}
+function curPair(){ return D.mode==='survival' ? D.pair : D.puzzle.pairs[D.idx]; }
+function pairRound(){
+  const [a,b]=curPair(); card($('optA'),a); card($('optB'),b);
+  ['verdict','ratio'].forEach(id=>$(id).textContent=''); $('verdict').className='verdict';
+  $('myth').classList.remove('on'); $('crowd').classList.remove('on'); $('gap').classList.remove('on'); $('gapRes').textContent='';
+  $('nextBtn').classList.remove('show'); $('timer').style.display=''; hud();
+  const T=D.mode==='survival'?SURV_TIME:TIME; let left=T; D.started=performance.now(); D.T=T; drawTimer(left,T); stopClock();
+  clock=setInterval(()=>{ left=Math.max(0,T-(performance.now()-D.started)/1000); drawTimer(left,T); if(left<=3&&left>0&&Math.abs(left-Math.round(left))<.06) SFX.tick(); if(left<=0){stopClock();pick(null);} },100);
+}
 function pick(which){
-  if($('optA').disabled) return;
-  clearInterval(timerId);
-  const [a,b]=pairs[idx], winA=a.n>b.n;
-  const ok = which===null ? false : (which==='A')===winA;
-  const secsLeft=Math.max(0,TIME-(performance.now()-startedAt)/1000);
-  const prevCombo=comboNow();
-  const pts = ok ? 100+Math.round(secsLeft*10)+(prevCombo>=1?50*prevCombo:0) : 0;
-  [$('optA'),$('optB')].forEach(x=>{x.disabled=true;x.classList.add('revealed')});
+  if($('optA').disabled) return; stopClock();
+  const [a,b]=curPair(), winA=a.n>b.n, ok=which!==null&&((which==='A')===winA);
+  const secsLeft=Math.max(0,D.T-(performance.now()-D.started)/1000);
+  const pts=ok?100+Math.round(secsLeft/D.T*100)+(combo()>=1?50*combo():0):0;
+  $('optA').disabled=$('optB').disabled=true;
+  if(which) (which==='A'?$('optA'):$('optB')).classList.add('chosen');
+  D.pending={which,ok,pts,a,b,winA};
+  if(D.mode==='daily'&&which!==null){ // ask the gap before revealing
+    $('gap').classList.add('on'); $('gapQ').textContent=`HOW MANY TIMES MORE DEATHS DOES ${(which==='A'?a:b).name.toUpperCase()} CAUSE?`;
+    $('gapRange').value=48; gapLabel(); $('gapRange').focus({preventScroll:true});
+    $('gap').scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});
+  } else reveal(null);
+}
+const sliderToX=v=>Math.pow(10,v/50); // 0..100 -> 1x..100x
+function gapLabel(){ $('gapVal').textContent=fmtX(sliderToX(+$('gapRange').value)); }
+function gapScore(guess,actual){ const err=Math.abs(Math.log10(guess)-Math.log10(actual)); return Math.max(0,Math.round(100*(1-err/0.8))); }
+function reveal(guess){
+  const P=D.pending, {a,b,winA}=P, r=ratioOf(a,b), w=winA?a:b;
+  let gapPts=0;
+  if(guess!==null){
+    // if they picked the loser, the honest gap from their side is <1x; score only when the pick was right
+    gapPts=P.ok?gapScore(guess,r):0;
+    $('gapRes').textContent=P.ok?`YOU SAID ${fmtX(guess)} · ACTUAL ${fmtX(r)} · +${gapPts}`:`ACTUAL GAP: ${fmtX(r)} THE OTHER WAY`;
+    $('gapGo').disabled=true;
+  }
+  [$('optA'),$('optB')].forEach(x=>x.classList.add('revealed'));
   (winA?$('optA'):$('optB')).classList.add('win');
-  if(which&&!ok) (which==='A'?$('optA'):$('optB')).classList.add('lose');
+  if(P.which&&!P.ok) (P.which==='A'?$('optA'):$('optB')).classList.add('lose');
   countUp($('optA').querySelector('.count'),a.n); countUp($('optB').querySelector('.count'),b.n);
-  const w=winA?a:b, r=Math.max(a.n,b.n)/Math.min(a.n,b.n);
-  $('verdict').textContent = which===null ? "TIME'S UP!" : ok ? '+'+pts+'!' : 'MISS!';
-  $('verdict').className='verdict '+(ok?'good':'bad');
-  $('ratio').textContent=`${w.name} kill${w.name.endsWith('s')?'':'s'} about ${r<2?r.toFixed(1):Math.round(r)}× as many.`;
-  results.push({ok,pts});
-  heat = ok ? Math.min(1,heat+0.4) : Math.max(-1,heat-0.5);
-  if(ok){ flash('good'); SFX.good(); burst(winA?$('optA'):$('optB')); } else { flash('bad'); SFX.bad(); shake(); }
-  if(mode==='daily') store.set('day-'+key,{results});
-  hud();
-  $('nextBtn').textContent = idx===ROUNDS-1 ? 'RESULTS ▶' : 'NEXT ▶';
-  $('nextBtn').classList.add('show'); $('nextBtn').focus({preventScroll:true});
+  const pts=P.pts+gapPts;
+  $('verdict').textContent=P.which===null?"TIME'S UP!":P.ok?'+'+pts+'!':'MISS!';
+  $('verdict').className='verdict '+(P.ok?'good':'bad');
+  $('ratio').textContent=`${w.name} kill${w.name.endsWith('s')?'':'s'} about ${fmtX(r)} as many.`;
+  $('mythText').textContent=mythFor(a,b); $('myth').classList.add('on');
+  if(STATS_URL) crowd(a,b,P.which);
+  if(P.ok) good(winA?$('optA'):$('optB')); else bad();
+  if(D.mode==='daily'){ D.results.push({ok:P.ok,pts,gap:guess}); saveDaily(); }
+  else { D.score+=pts; if(!P.ok) D.hearts--; D.streak=P.ok?D.streak+1:0; D.results=[{ok:P.ok,pts:D.score}]; }
+  hud(); if(D.mode==='survival') $('ptsNow').textContent=D.score;
+  const last=D.mode==='daily'?D.idx===PAIR_ROUNDS-1:D.hearts<=0;
+  $('nextBtn').textContent=D.mode==='daily'?(last?'FINALE ▶':'NEXT ▶'):(last?'GAME OVER ▶':'NEXT ▶');
+  $('nextBtn').classList.add('show');
 }
-function next(){ idx++; if(idx>=ROUNDS){ if(mode==='daily') recordDay(); showEnd(); } else render(); }
-function recordDay(){
-  const st=store.get('stats',{played:0,streak:0,best:0,last:null}); if(st.last===key) return;
-  const y=new Date(); y.setDate(y.getDate()-1);
-  st.played++; st.streak = st.last===ymd(y) ? st.streak+1 : 1; st.best=Math.max(st.best||0,total()); st.last=key; store.set('stats',st);
+function crowd(a,b,which){ // only runs once STATS_URL points at a real backend
+  fetch(STATS_URL+'?pair='+encodeURIComponent([a.id,b.id].sort().join('|'))+'&pick='+(which?(which==='A'?a.id:b.id):''),{method:'POST'})
+    .then(r=>r.json()).then(s=>{ if(!s||!s.total) return; const pa=Math.round(100*(s[a.id]||0)/s.total); $('crowd').textContent=`YOU VS EVERYONE · ${pa}% picked ${a.name}, ${100-pa}% picked ${b.name} (${s.total.toLocaleString()} players)`; $('crowd').classList.add('on'); })
+    .catch(()=>{});
 }
-const gridText=()=>results.map(r=>r.ok?'🟩':'🟥').join('');
-function rankFor(s){ return s===5?'PERFECT RUN · RISK WIZARD':s===4?'SHARP INSTINCTS':s===3?'SOLID':s===2?'ROOM TO GROW':s===1?'YIKES':'THE ABYSS STARES BACK'; }
-function showEnd(){
-  clearInterval(timerId);
-  $('game').style.display='none'; $('end').style.display='block';
-  const s=results.filter(r=>r.ok).length, p=total();
-  $('endLabel').textContent = mode==='daily' ? 'DAILY #'+dayNo : 'PRACTICE';
-  $('score').textContent=s+'/'+ROUNDS; $('rank').textContent=rankFor(s); $('grid').textContent=gridText();
-  countUp($('bigPts'),p);
-  const st=store.get('stats',{played:0,streak:0,best:0});
-  $('stPlayed').textContent=st.played; $('stStreak').textContent=st.streak; $('stBest').textContent=st.best;
-  $('shareBtn').style.display = mode==='daily' ? '' : 'none';
-  $('recap').innerHTML=pairs.map(([a,b],i)=>{const w=a.n>b.n?a:b,l=a.n>b.n?b:a,r=results[i];return `<div><span>${r&&r.ok?'🟩':'🟥'} ${w.name} &gt; ${l.name}</span><em>${fmt(w.n)} vs ${fmt(l.n)}</em></div>`}).join('');
-  if(s>=4) SFX.win();
-  $('countdown').textContent = mode==='daily' ? (()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const ms=m-n;return `Next daily in ${Math.floor(ms/36e5)}h ${Math.floor(ms%36e5/6e4)}m`})() : '';
-}
-async function share(){
-  const s=results.filter(r=>r.ok).length;
-  const text=`RISKIER? #${dayNo} · ${s}/${ROUNDS} · ${total()} pts\n${gridText()}\n${location.href.split('#')[0]}`;
-  try{ if(navigator.share){ await navigator.share({text}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
-  try{ await navigator.clipboard.writeText(text); $('shareBtn').textContent='COPIED!'; setTimeout(()=>$('shareBtn').textContent='SHARE',1500); }
-  catch(e){ prompt('Copy your result:',text); }
+function nextFromPair(){
+  if(D.mode==='survival'){ if(D.hearts<=0) return survEnd(); D.pair=survPair(); return pairRound(); }
+  D.idx++; if(D.idx>=PAIR_ROUNDS) startRank(); else pairRound();
 }
 
-// ---------- Wiring ----------
-$('srcList').innerHTML=ITEMS.map(i=>`<li><b>${i.name}</b>: ${fmt(i.n)} per year (${i.period}). <a href="${i.url}" target="_blank" rel="noopener">${i.src}</a></li>`).join('');
+// ---------- Rank five ----------
+let RK=null;
+function startRank(){
+  RK={order:[],items:shuffle(D.puzzle.five,mulberry32(Number(key.replace(/-/g,''))+7)),done:false};
+  $('rLabel').textContent='DAILY #'+dayNo+' · FINALE'; $('rVerdict').textContent=''; $('rNext').classList.remove('show');
+  $('rkGo').disabled=true; $('rkUndo').disabled=false; renderRank(); show('rankScr'); D.idx=PAIR_ROUNDS; hud();
+  $('rPips').innerHTML=$('pips').innerHTML; $('rPts').textContent=total();
+}
+function renderRank(){
+  const L=$('rkList'); L.innerHTML='';
+  RK.items.forEach(it=>{
+    const pos=RK.order.indexOf(it.id), b=document.createElement('button');
+    b.className='rk box'+(pos>=0?' set':''); b.disabled=RK.done;
+    b.innerHTML=`<span class="slot">${pos>=0?pos+1:''}</span><img class="sprite" alt="" src="${sprite(it.emoji)}"><span class="rn">${esc(it.name.toUpperCase())}</span><span class="rv">${fmt(it.n)}/yr</span>`;
+    b.setAttribute('aria-label',it.name+(pos>=0?', ranked '+(pos+1):''));
+    b.addEventListener('click',()=>{ if(RK.done||pos>=0) return; RK.order.push(it.id); SFX.blip(); renderRank(); $('rkGo').disabled=RK.order.length<5; });
+    b.dataset.id=it.id; L.appendChild(b);
+  });
+}
+function lockRank(){
+  if(RK.order.length<5||RK.done) return; RK.done=true;
+  const truth=RK.items.slice().sort((a,b)=>b.n-a.n).map(i=>i.id);
+  let right=0; const slots=RK.order.map((id,i)=>{const ok=truth[i]===id; if(ok) right++; return ok;});
+  const pts=right*40+(right===5?100:0);
+  D.rank={order:RK.order,slots,pts,right}; D.finished=true; saveDaily();
+  // re-render in TRUE order with your slot colors
+  const L=$('rkList'); L.innerHTML='';
+  truth.forEach(id=>{ const it=byId[id], yourPos=RK.order.indexOf(id), ok=slots[yourPos]; const b=document.createElement('div'); b.className='rk box revealed '+(ok?'good':'bad'); b.innerHTML=`<span class="slot">${yourPos+1}</span><img class="sprite" alt="" src="${sprite(it.emoji)}"><span class="rn">${esc(it.name.toUpperCase())}</span><span class="rv">${fmt(it.n)}/yr</span>`; L.appendChild(b); });
+  $('rVerdict').textContent=`${right}/5 IN THE RIGHT SPOT · +${pts}`; $('rVerdict').className='verdict '+(right>=3?'good':'bad');
+  if(right>=3) good($('rkList')); else bad();
+  $('rkGo').disabled=true; $('rkUndo').disabled=true; $('rPts').textContent=total(); $('rNext').classList.add('show');
+  recordDaily();
+}
+function recordDaily(){
+  const st=store.get('stats',{played:0,streak:0,best:0,last:null}); if(st.last===key) return;
+  const y=new Date(); y.setDate(y.getDate()-1);
+  st.played++; st.streak=st.last===ymd(y)?st.streak+1:1; st.best=Math.max(st.best||0,total()); st.last=key; store.set('stats',st);
+  store.set('score-'+key,total());
+}
+const dailyGrid=()=>D.results.map(r=>r.ok?'🟩':'🟥').join('')+' '+(D.rank?D.rank.slots.map(s=>s?'🟦':'⬛').join(''):'');
+function rankTitle(p){ return p>=1200?'CHIEF RESIDENT OF RISK':p>=950?'ATTENDING':p>=700?'RESIDENT':p>=450?'INTERN':p>=200?'MED STUDENT':'PRE-MED (KEEP GOING)'; }
+function dailyEnd(){
+  stopClock(); const p=total(), right=D.results.filter(r=>r.ok).length;
+  $('endLabel').textContent='DAILY #'+dayNo+' · '+theme.name; $('endSub').textContent=`POINTS · ${right}/4 PICKS · ${D.rank?D.rank.right:0}/5 RANKED`;
+  $('rank').textContent=rankTitle(p); $('grid').textContent=dailyGrid(); countUp($('bigPts'),p);
+  const st=store.get('stats',{played:0,streak:0,best:0});
+  $('stats').innerHTML=`<div class="stat"><b>${st.played}</b><span>played</span></div><div class="stat"><b>${st.streak}</b><span>day streak</span></div><div class="stat"><b>${st.best}</b><span>best</span></div>`;
+  $('endBtns').innerHTML='';
+  addBtn('SHARE','red',()=>copyOrShare(`RISKIER? #${dayNo} · ${theme.name}\n${p} pts · ${rankTitle(p)}\n${dailyGrid()}\n${pageURL()}`,'RESULT COPIED!'));
+  addBtn('ADD TO LEAGUE','gold',()=>leagueAddScore());
+  addBtn('MENU','blue',menu);
+  $('recap').innerHTML=D.puzzle.pairs.map(([a,b],i)=>{const w=a.n>b.n?a:b,l=a.n>b.n?b:a,r=D.results[i];return `<div><span>${r&&r.ok?'🟩':'🟥'} ${esc(w.name)} &gt; ${esc(l.name)}</span><em>${fmtX(ratioOf(a,b))}</em></div>`}).join('');
+  const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const ms=m-n;
+  $('endNote').textContent=`Next daily in ${Math.floor(ms/36e5)}h ${Math.floor(ms%36e5/6e4)}m. Try Survival or the Risk Ladder while you wait.`;
+  if(p>=700) SFX.win(); show('end');
+}
+function addBtn(label,cls,fn){ const b=document.createElement('button'); b.className='bigbtn '+cls; b.textContent=label; b.addEventListener('click',fn); $('endBtns').appendChild(b); }
+
+// =====================================================================
+// SURVIVAL
+// =====================================================================
+function survPair(){
+  const rnd=Math.random; let a,b,tries=0;
+  do{ a=ITEMS[Math.floor(rnd()*ITEMS.length)]; b=ITEMS[Math.floor(rnd()*ITEMS.length)]; tries++; }
+  while((a===b||ratioOf(a,b)<1.25||ratioOf(a,b)>(D.round<5?40:D.round<12?15:6)||(D.last&&[a.id,b.id].sort().join()===D.last))&&tries<500);
+  D.last=[a.id,b.id].sort().join(); D.round++; return [a,b];
+}
+function startSurvival(){
+  D={mode:'survival',hearts:HEARTS,score:0,streak:0,round:0,results:[]}; heat=0;
+  D.pair=survPair(); $('label').textContent='SURVIVAL'; show('play'); pairRound();
+}
+function survEnd(){
+  stopClock(); const best=Math.max(store.get('survBest',0),D.score); store.set('survBest',best);
+  $('endLabel').textContent='SURVIVAL'; $('endSub').textContent=`POINTS · ${D.round-1} ROUNDS SURVIVED`;
+  $('rank').textContent=D.score>=best&&D.score>0?'NEW PERSONAL BEST!':'BEST: '+best; $('grid').textContent=''; countUp($('bigPts'),D.score);
+  $('stats').innerHTML=''; $('recap').innerHTML=''; $('endNote').textContent='Survival pairs get closer together the longer you last.';
+  $('endBtns').innerHTML=''; addBtn('AGAIN','green',startSurvival);
+  addBtn('SHARE','red',()=>copyOrShare(`RISKIER? SURVIVAL · ${D.score} pts · ${D.round-1} rounds\n${pageURL()}`,'COPIED!'));
+  addBtn('MENU','blue',menu); show('end');
+}
+
+// =====================================================================
+// RISK LADDER · Wikiracer-style race: rarest -> deadliest in the fewest steps
+// =====================================================================
+let L=null;
+const SORTED=ITEMS.slice().sort((a,b)=>a.n-b.n);
+function startLadder(seed,rival){
+  seed=seed||Math.floor(Math.random()*1e9);
+  L={seed,rnd:mulberry32(seed),cur:SORTED[0],steps:0,hearts:HEARTS,t0:performance.now(),path:[SORTED[0].id],rival:rival||null,over:false};
+  heat=0; drawLadder(); show('ladder'); ladderStep();
+  clearInterval(L.tick); L.tick=setInterval(()=>{ if(!L.over) $('lTime').textContent=Math.floor((performance.now()-L.t0)/1000)+'s'; },250);
+  $('lRival').style.display=rival?'block':'none';
+  if(rival) $('lRival').textContent=`RACING ${rival.name}: ${rival.steps} steps in ${rival.secs}s. Beat it!`;
+}
+function drawLadder(){
+  const tr=$('lTrack'); tr.innerHTML=''; const idx=SORTED.indexOf(L.cur);
+  SORTED.forEach((it,i)=>{ const r=document.createElement('div'); r.className='rung'+(i<=idx?' on':'')+(i===SORTED.length-1?' top':''); r.style.height=(14+i*3)+'px'; tr.appendChild(r); });
+  $('lCur').textContent=`${L.cur.name.toUpperCase()} · ${fmt(L.cur.n)}/yr`; $('lCurImg').src=sprite(L.cur.emoji);
+  const h=$('lHearts'); h.innerHTML=''; for(let i=0;i<HEARTS;i++){const s=document.createElement('span');s.className='heart'+(i>=L.hearts?' lost':'');s.textContent='♥';h.appendChild(s);}
+  $('lSteps').textContent=L.steps;
+}
+function ladderStep(){
+  // same state (seed + where you are + step count) always shows the same cards, so friends race the same ladder
+  let h=L.seed^(L.steps*2654435761); for(const ch of L.cur.id) h=Math.imul(h^ch.charCodeAt(0),16777619); L.rnd=mulberry32(h>>>0);
+  const idx=SORTED.indexOf(L.cur), above=SORTED.slice(idx+1).filter(i=>i.n>L.cur.n*1.15);
+  const up=above.slice(0,4), down=SORTED.filter(i=>i.n<L.cur.n);
+  // two "up" cards from the next few rungs (the best jump is not always offered) + a decoy below when possible
+  const ups=shuffle(up,L.rnd).slice(0,2);
+  const opts=[...ups]; if(down.length) opts.push(shuffle(down,L.rnd)[0]); while(opts.length<3&&up.length>opts.length) opts.push(up.find(u=>!opts.includes(u)));
+  const box=$('lOpts'); box.innerHTML=''; $('lVerdict').textContent='';
+  shuffle(opts.filter(Boolean),L.rnd).forEach(it=>{ const b=document.createElement('button'); card(b,it,'deaths per year'); b.dataset.id=it.id; b.addEventListener('click',()=>ladderPick(it,b)); box.appendChild(b); });
+}
+function ladderPick(it,btn){
+  if(L.over) return; [...$('lOpts').children].forEach(c=>{c.disabled=true;c.classList.add('revealed');c.querySelector('.count').textContent=fmt(byId[c.dataset.id].n)});
+  L.steps++;
+  if(it.n>L.cur.n){ btn.classList.add('win'); good(btn); L.cur=it; L.path.push(it.id); $('lVerdict').textContent='UP!'; $('lVerdict').className='verdict good'; }
+  else { btn.classList.add('lose'); bad(); L.hearts--; $('lVerdict').textContent='THAT\u2019S DOWN! -1 ♥'; $('lVerdict').className='verdict bad'; }
+  drawLadder();
+  setTimeout(()=>{ if(L.cur.id===SORTED[SORTED.length-1].id) return ladderEnd(true); if(L.hearts<=0) return ladderEnd(false); ladderStep(); }, 900);
+}
+function ladderEnd(won){
+  L.over=true; clearInterval(L.tick); const secs=Math.round((performance.now()-L.t0)/1000);
+  $('endLabel').textContent='RISK LADDER'; $('endSub').textContent=won?`STEPS · ${secs}s`:'FELL OFF THE LADDER';
+  $('bigPts').textContent=won?L.steps:'✖'; $('grid').textContent=L.path.map(id=>byId[id].emoji).join('→');
+  let verdict=won?'REACHED THE TOP!':'OUT OF HEARTS';
+  if(won&&L.rival){ const beat=L.steps<L.rival.steps||(L.steps===L.rival.steps&&secs<L.rival.secs); verdict=beat?`YOU BEAT ${L.rival.name}!`:`${L.rival.name} WINS THIS ONE`; }
+  $('rank').textContent=verdict; $('stats').innerHTML=''; $('recap').innerHTML='';
+  $('endNote').textContent='Send the race link: your friend gets the exact same ladder and sees your time to beat.';
+  $('endBtns').innerHTML='';
+  if(won) addBtn('CHALLENGE A FRIEND','red',()=>{ ensureName(()=>{ const link=pageURL()+'#race='+b64e({s:L.seed,n:playerName(),st:L.steps,t:secs}); copyOrShare(`I climbed the RISKIER? risk ladder in ${L.steps} steps (${secs}s). Race me on the same ladder:\n${link}`,'RACE LINK COPIED!'); }); });
+  addBtn('NEW LADDER','green',()=>startLadder());
+  addBtn('MENU','blue',menu); if(won) SFX.win(); show('end');
+}
+
+// =====================================================================
+// LEAGUES · no server: the standings travel inside the link
+// =====================================================================
+function playerName(){ return store.get('name',''); }
+function ensureName(cb){ if(playerName()) return cb(); const d=$('nameDlg'); $('nameIn').value=''; d.showModal?d.showModal():d.setAttribute('open',''); $('nameGo').onclick=()=>{ const v=$('nameIn').value.trim().toUpperCase().replace(/[^A-Z0-9 _-]/g,'').slice(0,14); if(!v) return; store.set('name',v); d.close(); cb(); }; }
+function getLeague(){ return store.get('league',null); }
+function setLeague(lg){ store.set('league',lg); }
+function mergeLeague(inc){ // keep the best-known score for each player/day
+  const cur=getLeague(); if(!cur||cur.id!==inc.id) { setLeague(inc); return inc; }
+  for(const [p,days] of Object.entries(inc.s)){ cur.s[p]=cur.s[p]||{}; for(const [d,v] of Object.entries(days)) cur.s[p][d]=Math.max(cur.s[p][d]||0,v); }
+  setLeague(cur); return cur;
+}
+function leagueLink(lg){ return pageURL()+'#league='+b64e(lg); }
+function leagueScreen(){
+  const lg=getLeague(); $('lgBody').innerHTML='';
+  if(!lg){
+    $('lgName').textContent='NO LEAGUE YET';
+    $('lgBody').innerHTML=`<p class="note">Name your league, play today's daily, then post the link in your group chat. Friends open it, play, tap ADD TO LEAGUE and post the updated link back.</p><div class="field"><input id="lgIn" maxlength="20" placeholder="e.g. CLASS OF 2030" aria-label="League name"><button class="bigbtn gold" id="lgMake">START</button></div><div class="row"><button class="bigbtn blue" id="lgBack">MENU</button></div>`;
+    $('lgMake').onclick=()=>ensureName(()=>{ const v=$('lgIn').value.trim().toUpperCase().slice(0,20); if(!v) return; setLeague({id:Math.random().toString(36).slice(2,8),name:v,s:{}}); const sc=store.get('score-'+key,null); if(sc!=null) leagueRecord(sc); leagueScreen(); });
+    $('lgBack').onclick=menu; return show('league');
+  }
+  $('lgName').textContent=lg.name;
+  const days=[...new Set(Object.values(lg.s).flatMap(d=>Object.keys(d)))].sort();
+  const rows=Object.entries(lg.s).map(([p,d])=>({p,today:d[key]||null,total:Object.values(d).reduce((a,b)=>a+b,0),played:Object.keys(d).length})).sort((a,b)=>b.total-a.total);
+  const me=playerName();
+  $('lgBody').innerHTML=`<table class="lg"><thead><tr><th>#</th><th>PLAYER</th><th>TODAY</th><th>TOTAL</th><th>DAYS</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.p===me?'me':''}"><td>${i+1}</td><td>${esc(r.p)}</td><td>${r.today??'–'}</td><td>${r.total}</td><td>${r.played}</td></tr>`).join('')||'<tr><td colspan="5">No scores yet. Play the daily and tap ADD TO LEAGUE.</td></tr>'}</tbody></table>
+  <p class="note">${days.length} day${days.length===1?'':'s'} tracked. Whoever posts the newest link has the fullest table.</p>
+  <div class="row"><button class="bigbtn red" id="lgShare">POST LEAGUE LINK</button><button class="bigbtn gold" id="lgPlay">${store.get('score-'+key,null)!=null?'ADD TODAY\u2019S SCORE':'PLAY TODAY'}</button><button class="bigbtn blue" id="lgBack2">MENU</button></div>
+  <div class="row"><button class="pbtn" id="lgLeave">LEAVE LEAGUE</button></div>`;
+  $('lgShare').onclick=()=>copyOrShare(`RISKIER? league: ${lg.name}\nPlay today's daily, tap ADD TO LEAGUE, then post your updated link here:\n${leagueLink(getLeague())}`,'LEAGUE LINK COPIED!');
+  $('lgPlay').onclick=()=>{ const sc=store.get('score-'+key,null); if(sc!=null){ ensureName(()=>{leagueRecord(sc); leagueScreen(); toast('SCORE ADDED');}); } else startDaily(); };
+  $('lgBack2').onclick=menu;
+  $('lgLeave').onclick=()=>{ if(confirm('Leave this league on this device?')){ store.set('league',null); leagueScreen(); } };
+  show('league');
+}
+function leagueRecord(score){ const lg=getLeague(); if(!lg) return; const me=playerName(); lg.s[me]=lg.s[me]||{}; lg.s[me][key]=Math.max(lg.s[me][key]||0,score); setLeague(lg); }
+function leagueAddScore(){
+  if(!getLeague()) return leagueScreen();
+  ensureName(()=>{ leagueRecord(total()); leagueScreen(); toast('SCORE ADDED · POST THE LINK'); });
+}
+
+// =====================================================================
+// LINKS · #race=… and #league=…
+// =====================================================================
+function handleHash(){
+  const h=location.hash.slice(1); if(!h) return false;
+  const [k,v]=h.split('=');
+  if(k==='race'){ const r=b64d(v); history.replaceState(null,'',pageURL()); if(r&&r.s){ startLadder(r.s,{name:esc(String(r.n||'A FRIEND')).slice(0,14),steps:+r.st||0,secs:+r.t||0}); return true; } }
+  if(k==='league'){ const lg=b64d(v); history.replaceState(null,'',pageURL()); if(lg&&lg.id&&lg.s){ mergeLeague(lg); toast('JOINED '+String(lg.name).slice(0,20)); leagueScreen(); return true; } }
+  return false;
+}
+
+// =====================================================================
+// WIRING
+// =====================================================================
+$('srcList').innerHTML=ITEMS.map(i=>`<li><b>${esc(i.name)}</b>: ${fmt(i.n)} per year (${esc(i.period)}). <a href="${i.url}" target="_blank" rel="noopener">${esc(i.src)}</a></li>`).join('');
 $('optA').addEventListener('click',()=>pick('A'));
 $('optB').addEventListener('click',()=>pick('B'));
-$('nextBtn').addEventListener('click',next);
-$('shareBtn').addEventListener('click',share);
-$('practiceBtn').addEventListener('click',startPractice);
+$('gapRange').addEventListener('input',gapLabel);
+$('gapGo').addEventListener('click',()=>{ if($('gapGo').disabled) return; reveal(sliderToX(+$('gapRange').value)); });
+$('nextBtn').addEventListener('click',()=>{ $('gapGo').disabled=false; nextFromPair(); });
+$('rkUndo').addEventListener('click',()=>{ if(RK&&!RK.done){ RK.order.pop(); renderRank(); $('rkGo').disabled=true; } });
+$('rkGo').addEventListener('click',lockRank);
+$('rNext').addEventListener('click',dailyEnd);
+$('mDaily').addEventListener('click',startDaily);
+$('mSurv').addEventListener('click',startSurvival);
+$('mLadder').addEventListener('click',()=>startLadder());
+$('mLeague').addEventListener('click',leagueScreen);
+$('homeBtn').addEventListener('click',menu);
 $('muteBtn').addEventListener('click',()=>{muted=!muted;store.set('muted',muted);setMute();});
-const openDlg=id=>{const d=$(id); if(d.showModal) d.showModal(); else d.setAttribute('open','');};
+const openDlg=id=>{const d=$(id); d.showModal?d.showModal():d.setAttribute('open','');};
 $('howBtn').addEventListener('click',()=>openDlg('howDlg'));
 $('srcBtn').addEventListener('click',()=>openDlg('srcDlg'));
 $('srcLink').addEventListener('click',e=>{e.preventDefault();openDlg('srcDlg')});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
-// Pause the clock while a dialog is open
-['howDlg','srcDlg'].forEach(id=>{
-  $(id).addEventListener('close',()=>{ if($('game').style.display!=='none' && !$('optA').disabled){ startedAt=performance.now()-(TIME-left)*1000; clearInterval(timerId); timerId=setInterval(()=>{left--;drawTimer();if(left<=3&&left>0)SFX.tick();if(left<=0){clearInterval(timerId);pick(null);}},1000);} });
-});
-const pauseClock=()=>clearInterval(timerId);
-$('howBtn').addEventListener('click',pauseClock); $('srcBtn').addEventListener('click',pauseClock); $('srcLink').addEventListener('click',pauseClock);
 document.addEventListener('keydown',e=>{
-  if($('game').style.display==='none'||document.querySelector('dialog[open]')) return;
+  if(document.querySelector('dialog[open]')) return;
+  if(!$('play').classList.contains('on')) return;
   if(!$('optA').disabled&&(e.key==='ArrowLeft'||e.key==='1')) pick('A');
   else if(!$('optA').disabled&&(e.key==='ArrowRight'||e.key==='2')) pick('B');
-  else if($('nextBtn').classList.contains('show')&&e.key==='Enter'&&document.activeElement!==$('nextBtn')) next();
+  else if($('gap').classList.contains('on')&&!$('gapGo').disabled&&e.key==='Enter') $('gapGo').click();
+  else if($('nextBtn').classList.contains('show')&&e.key==='Enter'&&document.activeElement!==$('nextBtn')) $('nextBtn').click();
 });
-startDaily();
-if(!store.get('seenHow',false)){ store.set('seenHow',true); pauseClock(); openDlg('howDlg'); }
+addEventListener('hashchange',handleHash);
+if(!handleHash()) menu();
+if(!store.get('seenHow',false)){ store.set('seenHow',true); openDlg('howDlg'); }
 </script>
 </body>
 </html>
